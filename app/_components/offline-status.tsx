@@ -1,41 +1,29 @@
 "use client";
 
 import { useOffline } from "next/offline";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export function OfflineStatus() {
   const isOffline = useOffline();
-  const [logs, setLogs] = useState<string[]>([]);
-
-  function addLog(message: string) {
-    const time = new Date().toISOString().slice(11, 23);
-    setLogs((prev) => [`[${time}] ${message}`, ...prev].slice(0, 15));
-  }
-
-  useEffect(() => {
-    addLog(`useOffline() -> ${isOffline}`);
-  }, [isOffline]);
-
-  useEffect(() => {
-    function onVisibilityChange() {
-      addLog(`visibilitychange -> ${document.visibilityState}`);
-    }
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () =>
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, []);
+  const router = useRouter();
 
   return (
     <div className="space-y-4">
+      {isOffline && (
+        <div
+          role="status"
+          className="fixed top-4 left-1/2 z-50 -translate-x-1/2 animate-bounce rounded-xl border border-amber-500/40 bg-zinc-900 px-4 py-3 text-sm text-amber-300 shadow-lg"
+        >
+          You&apos;re offline — some changes may not be saved.
+        </div>
+      )}
+
       {isOffline ? (
         <div
           role="status"
           className="rounded-xl border border-amber-500/40 bg-amber-50 p-4 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
         >
           <p className="font-semibold">You are offline (useOffline = true)</p>
-          <p className="mt-1 text-sm opacity-90">
-            Waiting for connectivity check (HEAD request) to succeed...
-          </p>
         </div>
       ) : (
         <div
@@ -46,24 +34,14 @@ export function OfflineStatus() {
         </div>
       )}
 
-      <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-            Event Log (UTC timestamps)
-          </h2>
-          <button
-            type="button"
-            onClick={() => setLogs([])}
-            className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
-          >
-            Clear
-          </button>
-        </div>
-        <ul className="mt-2 space-y-1 font-mono text-xs text-zinc-700 dark:text-zinc-300">
-          {logs.map((entry, idx) => (
-            <li key={idx}>{entry}</li>
-          ))}
-        </ul>
+      <div>
+        <button
+          type="button"
+          onClick={() => router.push("/about")}
+          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+        >
+          Navigate to /about (router.push)
+        </button>
       </div>
     </div>
   );
