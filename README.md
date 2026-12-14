@@ -1,6 +1,6 @@
 # Next.js `useOffline` Inactive Tab UI Flash Reproduction
 
-Minimal reproduction showing that when a tab is frozen/inactive while offline and connectivity returns before the tab wakes up, `useOffline()` remains `true` during the `HEAD` connectivity check (`~79ms` locally, up to `200ms`+ in production). Because `useOffline()` stays `true` until that check completes, **any UI driven directly by `useOffline()`** (such as an offline banner, toast, or status indicator) flashes briefly on tab focus before unmounting.
+Minimal reproduction showing that when a tab is frozen/inactive while offline and connectivity returns before the tab wakes up, `useOffline()` remains `true` for the duration of the `HEAD` connectivity check (up to the 200ms check timeout, or longer if a `setTimeout` backoff delay up to 3s is still pending). Because `useOffline()` stays `true` until that check completes, **any UI driven directly by `useOffline()`** (such as an offline banner, toast, or status indicator) flashes briefly on tab focus before unmounting.
 
 ## Steps to Reproduce
 
@@ -18,7 +18,7 @@ Minimal reproduction showing that when a tab is frozen/inactive while offline an
 
 ## Observed Behavior
 
-- Upon switching back to the tab, any UI rendered directly from `useOffline()` (banner, toast, etc.) is visible for a brief moment (`~79ms` locally during the `HEAD` connectivity check, and potentially longer in production or if a `setTimeout` backoff delay is still pending) before abruptly disappearing/unmounting.
+- Upon switching back to the tab, any UI rendered directly from `useOffline()` (banner, toast, etc.) is visible briefly (for the duration of the `HEAD` connectivity check—up to the 200ms check timeout, or longer if a `setTimeout` backoff delay up to 3s is still pending) before abruptly disappearing/unmounting.
 - Even when triggering `pingOfflineState()` immediately on `visibilitychange`, this brief UI flash still occurs because `useOffline()` remains `true` until the `HEAD` request completes.
 
 ## Suggested Improvement
